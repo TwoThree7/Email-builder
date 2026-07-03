@@ -1,0 +1,776 @@
+@{
+    ViewBag.Title = "Email Builder";
+}
+
+@section styles{
+    <style>
+        .copy-tooltip.copy-tooltip-left {
+            top: 90%;
+            left: 0%;
+        }
+
+        .modal-details-heading {
+            margin: 0px !important;
+        }
+
+        .hidden-a:hover {
+            color: #0eafdb !important;
+        }
+
+        .check-count {
+            font-size: 12px;
+            font-weight: 500;
+            font-family: var(--ct-second-font);
+        }
+
+        .colour-frame {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border: black 1px solid;
+        }
+
+        .colour-frame-round {
+            width: 30px;
+            height: 30px;
+            border-radius: 25px;
+            border: black 1px solid;
+        }
+
+        #color-wheel {
+            touch-action: none;
+            outline: none;
+        }
+            /* stop page scroll/zoom while dragging on touch */
+            #color-wheel:focus-visible {
+                box-shadow: 0 0 0 2px var(--primary-color);
+                border-radius: 50%;
+            }
+
+        .cw-output {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            width: 280px;
+            margin-top: 4px;
+        }
+
+            .cw-output .hex-input-group {
+                flex: 1;
+            }
+
+        /* checkerboard behind the preview so alpha is visible */
+        .cw-swatch-wrap {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color, #e0e0e0);
+            background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 12px 12px;
+            background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+        }
+
+            .cw-swatch-wrap #wheel-preview {
+                display: block;
+                width: 100%;
+                height: 100%;
+                border: 0;
+                border-radius: 0;
+            }
+
+        .abz-cw {
+            background: #fff;
+            padding: 20px;
+            border-radius: 14px;
+            width: fit-content;
+            font-family: system-ui,-apple-system,sans-serif;
+            color: #222;
+        }
+
+        .abz-cw-canvas {
+            width: 350px;
+            height: 350px;
+        }
+
+        #color-wheel {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+            outline: none;
+        }
+
+            #color-wheel:focus-visible {
+                box-shadow: 0 0 0 2px #0eafdb;
+                border-radius: 50%;
+            }
+
+        .abz-cw-bar {
+            height: 42px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 16px 0 14px;
+            background-image: linear-gradient(45deg,#d4d4d4 25%,transparent 25%), linear-gradient(-45deg,#d4d4d4 25%,transparent 25%), linear-gradient(45deg,transparent 75%,#d4d4d4 75%), linear-gradient(-45deg,transparent 75%,#d4d4d4 75%);
+            background-size: 14px 14px;
+            background-position: 0 0,0 7px,7px -7px,-7px 0;
+        }
+
+        #wheel-preview {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background-color: #F22C96;
+        }
+
+        .abz-cw-readout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 28px;
+        }
+
+        .fld {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+            .fld .lbl {
+                color: #9aa0a6;
+                letter-spacing: .5px;
+            }
+
+            .fld .val {
+                font-family: ui-monospace,Consolas,monospace;
+                font-weight: 600;
+                color: #222;
+                text-align: right;
+            }
+
+            .fld input.val {
+                border: 0;
+                background: transparent;
+                width: 130px;
+                outline: none;
+            }
+
+                .fld input.val:focus {
+                    color: #0eafdb;
+                }
+
+        /* Shared empty-state placeholder for the tag panels */
+        .tag-space-empty {
+            height: 110px;
+            background-color: #EEEEEE;
+        }
+
+        #colour-tag-space {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 10px;
+            overflow-y: auto;
+            max-height: 100px;
+        }
+
+        .colour-frame-pill {
+            display: inline-flex;
+            align-items: center;
+            background-color: #ffffff;
+            border: 1px solid #eef2f7;
+            border-radius: 20px;
+            padding: 6px 16px 6px 8px;
+        }
+
+            .colour-frame-pill:hover {
+                background-color: #EEE;
+            }
+
+        .colour-badge-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 10px;
+            display: inline-block;
+            flex-shrink: 0;
+            border: #EEEEEE 1px solid;
+        }
+
+        .colour-label-text {
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            color: #373745;
+            font-weight: 500;
+        }
+
+        .html-render-frame {
+            border-radius: 5px;
+        }
+
+        #img-tag-container {
+            max-height: 120px;
+        }
+
+        /* Base structural styles for both cards */
+        .image-preview-card {
+            width: 95px;
+            height: 95px;
+            border-radius: 10px;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-sizing: border-box;
+            border: solid 1px #EEE;
+        }
+
+            .image-preview-card .preview-img-element {
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+            }
+
+            /* Bottom name label — dark gradient fading upward */
+            .image-preview-card .image-name-label {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                padding: 16px 8px 6px; /* extra top padding gives the gradient room to fade */
+                background: linear-gradient(to top, rgba(55, 62, 72, 0.9) 0%, rgba(55, 62, 72, 0) 100%);
+                color: #FFFFFF;
+                font-size: 11px;
+                font-weight: 600;
+                line-height: 1.2;
+                text-align: left;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                pointer-events: none;
+            }
+
+        /* Image scaling to cleanly fill the card frame */
+        .preview-img-element {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 12px;
+        }
+
+        /* Dotted target placeholder card rules */
+        .upload-trigger-card {
+            background-color: #ffffff !important;
+            border: 1.5px dashed #CED4DA;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+            .upload-trigger-card:hover {
+                border-color: #8E909A;
+                background-color: #F9FAFB !important;
+            }
+
+        /* Plus icon stylings */
+        .plus-icon-wrapper {
+            font-size: 1.75rem;
+            color: #AAB8C5;
+            font-weight: 300;
+            user-select: none;
+        }
+
+        /* Remove icon on uploaded image tags */
+        .uploaded-image-card .remove-image-tag {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            border: 0;
+            padding: 0;
+            background: transparent;
+            line-height: 1;
+            font-size: 16px;
+            color: #6C757D;
+            cursor: pointer;
+            z-index: 1;
+        }
+
+            .uploaded-image-card .remove-image-tag:hover {
+                color: #DC3545;
+            }
+
+        .var-tag {
+            border: dashed 1px var(--abz-theme-blue-psuedo);
+            border-radius: 15px;
+            padding: 5px;
+        }
+
+            .var-tag:hover {
+                background-color: #9cdcfe4f;
+            }
+
+        .hoz-divider {
+            height: 1px;
+            background-color: #EEE;
+            width: 100%;
+            margin: 10px 0px 10px
+        }
+
+        .template-preview {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 8px 0;
+        }
+
+        .template-thumb-card {
+            width: 120px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #E9ECEF;
+        }
+
+        .template-thumb-img {
+            width: 120px;
+            object-fit: cover;
+            object-position: top;
+            display: block;
+        }
+
+        .template-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .template-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #212529;
+            margin-bottom: 6px;
+        }
+
+        .template-desc {
+            font-size: 0.85rem;
+            color: #6C757D;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+
+        .template-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* --- Preview device switcher --- */
+        #frame-stage {
+            width: 100%; /* desktop default; JS swaps to px for mobile */
+            height: 840px; /* pinned so zoom can never clip vertically */
+            margin: 0 auto; /* safe centring: centres when narrower than the
+                                            panel, start-aligns + scrolls when wider */
+            overflow: hidden;
+            background: #fff;
+            border-radius: 6px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #render-frame {
+            display: block;
+            width: 100%;
+            height: 840px;
+            border: 0;
+            background: #fff;
+            transform-origin: top left;
+            transition: width 0.25s ease, height 0.25s ease, transform 0.25s ease;
+        }
+    </style>
+}
+
+<div class="row row-reduce-mid-pad">
+
+    <!-- LEFT: editor + asset panels — scrolls internally, page stays fixed -->
+    <div class="col-lg-6 stacked-cards" style="max-height: 91vh; height: 93vh; overflow-x: hidden; overflow-y: auto;">
+
+        <!-- HTML Editor -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="border-div-b"></div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 table-header">
+                                <h2>HTML Editor</h2>
+                                <div class="d-flex align-items-center gap-2 float-end">
+                                    <input class="form-control" id="email-address" type="text" placeholder="michael.butters@abzorb.co.uk" style="width: 220px;" />
+                                    <button id="send-btn" class="btn-abz btn-primary">
+                                        Send
+                                    </button>
+                                    <button id="open-templates-oc" type="button" class="btn-abz btn-abz-no-bg">
+                                        <div class="btn-icon">
+                                            <i class="uil uil-file-plus-alt" style="color: var(--abz-menu-item-primary-colour)"></i>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12" id="html-editor-area">
+                                <div class="form-container half-margin">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <textarea id="html-input" class="form-control" rows="20" spellcheck="false" placeholder="paste HTML content here" style="max-height: 415px;"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colours + Variables -->
+        <div class="row">
+            <div class="col-7">
+                <div class="card">
+                    <div class="border-div-b"></div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 table-header pe-0">
+                                <h2>Colours (<span id="colour-count">0</span>)</h2>
+                                <div class="d-flex float-end">
+                                    <button id="add-colour-btn" type="button" class="btn-abz btn-abz-no-bg">
+                                        <div class="btn-icon">
+                                            <i class="uil uil-plus-circle" style="color: var(--abz-menu-item-primary-colour)"></i>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div id="colour-tag-space-empty" class="tag-space-empty d-flex justify-content-center align-items-center rounded">
+                                    <i class="uil uil-minus-circle text-muted" style="font-size: 40px;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div id="colour-tag-space" class="d-none"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-5">
+                <div class="card">
+                    <div class="border-div-b"></div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 table-header pe-0">
+                                <h2>Variables (<span id="var-count">0</span>)</h2>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div id="token-grid-empty" class="tag-space-empty d-flex justify-content-center align-items-center rounded">
+                                    <i class="uil uil-minus-circle text-muted" style="font-size: 40px;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex flex-wrap gap-2 overflow-auto d-none" style="max-height: 100px;" id="token-grid">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Images + (future) Elements -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="border-div-b"></div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 table-header">
+                                <h2>Images</h2>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 d-flex flex-wrap align-items-center gap-3 overflow-auto" id="img-tag-container">
+                                <div class="image-preview-card upload-trigger-card" id="trigger-image-modal">
+                                    <div class="plus-icon-wrapper">
+                                        +
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-5 d-none" id="add-me-later">
+                <div class="card">
+                    <div class="border-div-b"></div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 table-header pe-0">
+                                <h2>Elements (<span id="element-count">0</span>)</h2>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div id="element-grid-empty" class="tag-space-empty d-flex justify-content-center align-items-center rounded">
+                                    <i class="uil uil-minus-circle text-muted" style="font-size: 40px;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex flex-wrap gap-2 overflow-auto d-none" style="max-height: 100px;" id="element-grid">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: preview — same fixed height as the left column; the preview
+         area fills the space under the toolbar and scrolls internally -->
+    <div class="col-lg-6">
+        <div class="card" style="height: 93vh;">
+            <div class="border-div-o"></div>
+            <div class="card-body d-flex flex-column" style="min-height: 0;">
+                <div class="row">
+                    <div class="col-12 table-header">
+                        <h2>Preview</h2>
+                        <div class="d-flex align-items-center gap-2 float-end" id="toolbar-row">
+
+                            <!-- Group 1: Text Formatting Buttons -->
+                            <div class="btn-group" role="group" aria-label="Text formatting">
+                                <button id="bold-btn" type="button" class="btn btn-abz btn-abz-no-bg" title="Bold">
+                                    <div class="btn-icon">
+                                        <i class="uil uil-bold" style="color: var(--abz-menu-item-primary-colour)"></i>
+                                    </div>
+                                </button>
+                                <button id="italic-btn" type="button" class="btn btn-abz btn-abz-no-bg" title="Italic">
+                                    <div class="btn-icon">
+                                        <i class="uil uil-italic" style="color: var(--abz-menu-item-primary-colour)"></i>
+                                    </div>
+                                </button>
+                                <button id="underline-btn" type="button" class="btn btn-abz btn-abz-no-bg" title="Underline">
+                                    <div class="btn-icon">
+                                        <i class="uil uil-underline" style="color: var(--abz-menu-item-primary-colour)"></i>
+                                    </div>
+                                </button>
+                            </div>
+
+                            <!-- Group 2: Link & Font Size Tools -->
+                            <div class="dropdown d-flex align-items-center gap-1">
+                                <button id="link-btn" type="button" class="btn btn-abz btn-abz-no-bg"
+                                        data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Insert Link">
+                                    <div class="btn-icon">
+                                        <i class="uil uil-link" style="color: var(--abz-menu-item-primary-colour)"></i>
+                                    </div>
+                                </button>
+
+                                <input type="number" inputmode="numeric" id="font-size" class="form-control form-control-sm" data-mask="0" value="16" style="width: 60px;">
+
+                                <div class="dropdown-menu p-3" id="link-dropdown" style="min-width: 280px;">
+                                    <label for="link-url-input" class="form-label mb-1 fw-semibold" style="font-size: 0.85rem;">Link to</label>
+                                    <input type="text" class="form-control form-control-sm mb-2" id="link-url-input" placeholder="https://example.com" autocomplete="off" />
+
+                                    <div class="d-flex gap-2 mb-3">
+                                        <div class="form-check form-check-inline m-0">
+                                            <input class="form-check-input" type="radio" name="link-type" id="link-type-hyper" value="hyperlink" checked>
+                                            <label class="form-check-label" for="link-type-hyper" style="font-size: 0.85rem;">Hyperlink</label>
+                                        </div>
+                                        <div class="form-check form-check-inline m-0">
+                                            <input class="form-check-input" type="radio" name="link-type" id="link-type-email" value="email">
+                                            <label class="form-check-label" for="link-type-email" style="font-size: 0.85rem;">Email link</label>
+                                        </div>
+                                    </div>
+
+                                    <button type="button" class="btn btn-sm btn-abz btn-abz-primary w-100" id="apply-link-btn">Apply</button>
+                                </div>
+                            </div>
+
+                            <!-- Group 3: Device View Toggles -->
+                            <div class="btn-group" id="device-toggle" role="group" aria-label="Device view">
+                                <button type="button" class="btn btn-abz btn-abz-no-bg active" data-device="desktop">
+                                    <div class="btn-icon"><span>Desktop</span></div>
+                                </button>
+                                <button type="button" class="btn btn-abz btn-abz-no-bg" data-device="mobile">
+                                    <div class="btn-icon"><span>Mobile</span></div>
+                                </button>
+                            </div>
+
+                            <!-- Mobile width picker — only visible in mobile view -->
+                            <select id="mobile-width-select" class="form-select form-select-sm w-auto d-none" title="Mobile device width">
+                                <option value="320">320px</option>
+                                <option value="360">360px</option>
+                                <option value="375" selected>375px</option>
+                                <option value="390">390px</option>
+                                <option value="414">414px</option>
+                                <option value="430">430px</option>
+                            </select>
+
+                            <!-- Group 4: Zoom -->
+                            <select id="zoom-select" class="form-select form-select-sm w-auto">
+                                <option value="75">75%</option>
+                                <option value="90">90%</option>
+                                <option value="100" selected>100%</option>
+                                <option value="110">110%</option>
+                                <option value="125">125%</option>
+                            </select>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="row flex-grow-1" style="min-height: 0;">
+                    <div class="col-12 h-100">
+                        <div class="rounded header-bg html-render-frame p-2 overflow-auto h-100" id="preview-wrap">
+                            <div id="frame-stage">
+                                <iframe id="render-frame" title="preview" sandbox="allow-same-origin"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="add-colour-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="add-colour-modal-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="border-div-o"></div>
+            <div class="modal-header">
+                <h2 class="modal-title" id="add-colour-modal-label">Add colour</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-pills nav-fill nav-justified nav-bordered mb-2">
+                    <li class="nav-item">
+                        <a href="#tab-1" data-bs-toggle="tab" aria-expanded="true" class="nav-link active">
+                            <i class="uil uil-building font-20"></i>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#tab-2" data-bs-toggle="tab" aria-expanded="false" class="nav-link">
+                            <i class="uil uil-user-circle font-20"></i>
+                        </a>
+                    </li>
+                </ul>
+                <div class="tab-content tabs-container">
+                    <div class="tab-pane show active" id="tab-1">
+                        <h3>Pick a colour</h3>
+                        <div class="row form-container half-margin">
+                            <div class="abz-cw">
+                                <div class="abz-cw-canvas"><canvas id="color-wheel" width="350" height="350"></canvas></div>
+
+                                <div class="abz-cw-bar"><span id="wheel-preview"></span></div>
+
+                                <div class="abz-cw-readout" id="colour-info-section">
+                                    <div class="fld"><span class="lbl">HEX</span><input id="hex-value" class="val" spellcheck="false" value="#F22C96"></div>
+                                    <div class="fld"><span class="lbl">ALPHA</span><span class="val" id="alpha-value">1.00</span></div>
+                                    <div class="fld"><span class="lbl">RGB</span><span class="val" id="rgb-value">242, 44, 150</span></div>
+                                    <div class="fld"><span class="lbl">HSL</span><span class="val" id="hsl-value">328, 88%, 56%</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fake-card" id="tab-2">
+                        <h3>Brand palette</h3>
+                        <div class="row form-container half-margin">
+                            <div class="blank-with-border header-bg">
+                                <table class="table dt-responsive nowrap w-100 clickable-table" id="abz-colour-table" style="table-layout: fixed; width: 100%;"></table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<div id="image-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="image-modal-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="border-div-o"></div>
+            <div class="modal-header">
+                <h1 class="modal-title" id="image-modal-label">Add image</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+            </div>
+            <div class="modal-body">
+                <form action="/" method="post" class="dropzone" id="myAwesomeDropzone" data-plugin="dropzone" data-previews-container="#file-previews" data-upload-preview-template="#uploadPreviewTemplate">
+                    <div class="fallback">
+                        <input name="file" type="file" multiple="">
+                    </div>
+
+                    <div class="dz-message needsclick">
+                        <i class="uil uil-cloud-upload"></i>
+                    </div>
+                </form>
+
+                <!-- Preview -->
+                <div class="dropzone-previews mt-3" id="file-previews"></div>
+
+                <!-- file preview template -->
+                <div class="d-none" id="uploadPreviewTemplate">
+                    <div class="card mt-1 mb-0 shadow-none border">
+                        <div class="p-2">
+                            <div class="row align-items-center">
+                                <div class="col-auto">
+                                    <img data-dz-thumbnail="" src="#" class="avatar-sm rounded bg-light" alt="">
+                                </div>
+                                <div class="col ps-0">
+                                    <a href="javascript:void(0);" class="text-muted fw-bold" data-dz-name=""></a>
+                                    <p class="mb-0" data-dz-size=""></p>
+                                </div>
+                                <div class="col-auto">
+                                    <a href="" class="btn btn-link btn-lg text-muted" data-dz-remove="">
+                                        <i class="ri-close-line"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-abz btn-abz-primary w-100" id="add-images-btn">Add Images</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="template-oc" aria-labelledby="offcanvasRightLabel">
+    <div class="offcanvas-header">
+        <h1 class="custom-heading" id="offcanvasRightLabel">Templates</h1>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="template-preview" id="template-generic">
+            <div class="template-text">Generic Email</div>
+        </div>
+        <div class="hoz-divider"></div>
+        <div class="template-preview" id="template-table">
+            <div class="template-text">Table Email</div>
+        </div>
+        <div class="hoz-divider"></div>
+        <div class="template-preview" id="template-timeline">
+            <div class="template-text">Timeline Email</div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script src="~/Scripts/EmailBuilder/email-builder.js?release=@Guid.NewGuid()"></script>
+    <script src="~/Scripts/EmailBuilder/email-assets.js?release=@Guid.NewGuid()"></script>
+    <script src="~/Scripts/EmailBuilder/abz-colour-wheel.js?release=@Guid.NewGuid()"></script>
+}
