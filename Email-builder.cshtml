@@ -1,5 +1,5 @@
 @{
-    ViewBag.Title = "Email Builder";
+    ViewBag.Title = "Email Engine";
 }
 
 @section styles{
@@ -316,6 +316,13 @@
             margin: 10px 0px 10px
         }
 
+        .vd {
+            width: 1px;
+            height: 20px;
+            background-color: #EEE;
+            margin: 10px 0px 10px;
+        }
+
         .template-preview {
             display: flex;
             align-items: flex-start;
@@ -366,7 +373,7 @@
         /* --- Preview device switcher --- */
         #frame-stage {
             width: 100%; /* desktop default; JS swaps to px for mobile */
-            height: 840px; /* pinned so zoom can never clip vertically */
+            height: 705px; /* pinned so zoom can never clip vertically */
             margin: 0 auto; /* safe centring: centres when narrower than the
                                             panel, start-aligns + scrolls when wider */
             overflow: hidden;
@@ -378,11 +385,51 @@
         #render-frame {
             display: block;
             width: 100%;
-            height: 840px;
+            height: 705px;
             border: 0;
             background: #fff;
             transform-origin: top left;
             transition: width 0.25s ease, height 0.25s ease, transform 0.25s ease;
+        }
+
+        /* Elements list now fills the tall card instead of a fixed 65px cap */
+        .el-preview-container {
+            margin: 8px;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .el-preview-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 8px 12px; /* spacing lives on the row now, not the icon */
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+            .el-preview-row:hover {
+                background-color: #EEE; /* full-row hover highlight */
+            }
+
+        .element-prev {
+            width: 60px;
+            height: 60px;
+            border-radius: 5px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .prev-label {
+            text-align: right;
+            font-weight: 500;
+            color: #373745;
         }
     </style>
 }
@@ -402,10 +449,6 @@
                             <div class="col-12 table-header">
                                 <h2>HTML Editor</h2>
                                 <div class="d-flex align-items-center gap-2 float-end">
-                                    <input class="form-control" id="email-address" type="text" placeholder="michael.butters@abzorb.co.uk" style="width: 220px;" />
-                                    <button id="send-btn" class="btn-abz btn-primary">
-                                        Send
-                                    </button>
                                     <button id="open-templates-oc" type="button" class="btn-abz btn-abz-no-bg">
                                         <div class="btn-icon">
                                             <i class="uil uil-file-plus-alt" style="color: var(--abz-menu-item-primary-colour)"></i>
@@ -419,7 +462,7 @@
                                 <div class="form-container half-margin">
                                     <div class="row">
                                         <div class="col-12">
-                                            <textarea id="html-input" class="form-control" rows="20" spellcheck="false" placeholder="paste HTML content here" style="max-height: 415px;"></textarea>
+                                            <textarea id="html-input" class="form-control" rows="20" spellcheck="false" placeholder="paste HTML content here" style="max-height: 330px;"></textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -430,80 +473,90 @@
             </div>
         </div>
 
-        <!-- Colours + Variables -->
-        <div class="row">
-            <div class="col-7">
-                <div class="card">
-                    <div class="border-div-b"></div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-12 table-header pe-0">
-                                <h2>Colours (<span id="colour-count">0</span>)</h2>
-                                <div class="d-flex float-end">
-                                    <button id="add-colour-btn" type="button" class="btn-abz btn-abz-no-bg">
-                                        <div class="btn-icon">
-                                            <i class="uil uil-plus-circle" style="color: var(--abz-menu-item-primary-colour)"></i>
-                                        </div>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12">
-                                <div id="colour-tag-space-empty" class="tag-space-empty d-flex justify-content-center align-items-center rounded">
-                                    <i class="uil uil-minus-circle text-muted" style="font-size: 40px;"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div id="colour-tag-space" class="d-none"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-5">
-                <div class="card">
-                    <div class="border-div-b"></div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-12 table-header pe-0">
-                                <h2>Variables (<span id="var-count">0</span>)</h2>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12">
-                                <div id="token-grid-empty" class="tag-space-empty d-flex justify-content-center align-items-center rounded">
-                                    <i class="uil uil-minus-circle text-muted" style="font-size: 40px;"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="d-flex flex-wrap gap-2 overflow-auto d-none" style="max-height: 100px;" id="token-grid">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <!-- Asset panels:
+             LEFT half (col-9) = Colours (col-8) + Variables (col-4) on top, Images below
+             RIGHT half (col-3) = Elements, stretched full height across both rows -->
+        <div class="row g-3">
 
-        <!-- Images + (future) Elements -->
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="border-div-b"></div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-12 table-header">
-                                <h2>Images</h2>
+            <!-- LEFT HALF (col-9) -->
+            <div class="col-9">
+
+                <!-- Colours (wider) + Variables -->
+                <div class="row g-3">
+                    <div class="col-8">
+                        <div class="card">
+                            <div class="border-div-b"></div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-12 table-header pe-0">
+                                        <h2>Colours (<span id="colour-count">0</span>)</h2>
+                                        <div class="d-flex float-end">
+                                            <button id="add-colour-btn" type="button" class="btn-abz btn-abz-no-bg">
+                                                <div class="btn-icon">
+                                                    <i class="uil uil-plus-circle" style="color: var(--abz-menu-item-primary-colour)"></i>
+                                                </div>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div id="colour-tag-space-empty" class="tag-space-empty d-flex justify-content-center align-items-center rounded">
+                                            <i class="uil uil-minus-circle text-muted" style="font-size: 40px;"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div id="colour-tag-space" class="d-none"></div>
+                                </div>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-12 d-flex flex-wrap align-items-center gap-3 overflow-auto" id="img-tag-container">
-                                <div class="image-preview-card upload-trigger-card" id="trigger-image-modal">
-                                    <div class="plus-icon-wrapper">
-                                        +
+                    </div>
+                    <div class="col-4">
+                        <div class="card ">
+                            <div class="border-div-b"></div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-12 table-header pe-0">
+                                        <h2>Variables (<span id="var-count">0</span>)</h2>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div id="token-grid-empty" class="tag-space-empty d-flex justify-content-center align-items-center rounded">
+                                            <i class="uil uil-minus-circle text-muted" style="font-size: 40px;"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="d-flex flex-wrap gap-2 overflow-auto d-none" style="max-height: 100px;" id="token-grid">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Images (fills the full width of the wider left half) -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="border-div-b"></div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-12 table-header">
+                                        <h2>Images</h2>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 d-flex flex-wrap align-items-center gap-3 overflow-auto" id="img-tag-container">
+                                        <div class="image-preview-card upload-trigger-card" id="trigger-image-modal">
+                                            <div class="plus-icon-wrapper">
+                                                +
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -511,26 +564,41 @@
                     </div>
                 </div>
             </div>
-            <div class="col-5 d-none" id="add-me-later">
+
+            <!-- RIGHT HALF: Elements (col-3) — spans the full height of the left stack -->
+            <div class="col-3" id="add-me-later">
                 <div class="card">
                     <div class="border-div-b"></div>
-                    <div class="card-body">
+                    <div class="card-body d-flex flex-column">
                         <div class="row">
                             <div class="col-12 table-header pe-0">
-                                <h2>Elements (<span id="element-count">0</span>)</h2>
+                                <h2>Elements (<span id="element-count">4</span>)</h2>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-12">
-                                <div id="element-grid-empty" class="tag-space-empty d-flex justify-content-center align-items-center rounded">
-                                    <i class="uil uil-minus-circle text-muted" style="font-size: 40px;"></i>
+                        <div class="el-preview-container">
+                            <div class="el-preview-row" id="el-table-row">
+                                <div class="element-prev">
+                                    @Html.Raw(System.IO.File.ReadAllText(Server.MapPath("~/Views/Icons/EmailEngineIcons/IconTable.html")))
                                 </div>
+                                <div class="prev-label">Table</div>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="d-flex flex-wrap gap-2 overflow-auto d-none" style="max-height: 100px;" id="element-grid">
+                            <div class="el-preview-row" id="el-button-row">
+                                <div class="element-prev">
+                                    @Html.Raw(System.IO.File.ReadAllText(Server.MapPath("~/Views/Icons/EmailEngineIcons/IconButton.html")))
                                 </div>
+                                <div class="prev-label">Buttons</div>
+                            </div>
+                            <div class="el-preview-row" id="el-header-row">
+                                <div class="element-prev">
+                                    @Html.Raw(System.IO.File.ReadAllText(Server.MapPath("~/Views/Icons/EmailEngineIcons/IconHeader.html")))
+                                </div>
+                                <div class="prev-label">Header</div>
+                            </div>
+                            <div class="el-preview-row" id="el-footer-row">
+                                <div class="element-prev">
+                                    @Html.Raw(System.IO.File.ReadAllText(Server.MapPath("~/Views/Icons/EmailEngineIcons/IconFooter.html")))
+                                </div>
+                                <div class="prev-label">Footer</div>
                             </div>
                         </div>
                     </div>
@@ -542,43 +610,48 @@
     <!-- RIGHT: preview — same fixed height as the left column; the preview
          area fills the space under the toolbar and scrolls internally -->
     <div class="col-lg-6">
-        <div class="card" style="height: 93vh;">
+        <div class="card" style="height: 89vh;">
             <div class="border-div-o"></div>
             <div class="card-body d-flex flex-column" style="min-height: 0;">
                 <div class="row">
                     <div class="col-12 table-header">
                         <h2>Preview</h2>
                         <div class="d-flex align-items-center gap-2 float-end" id="toolbar-row">
-
-                            <!-- Group 1: Text Formatting Buttons -->
-                            <div class="btn-group" role="group" aria-label="Text formatting">
-                                <button id="bold-btn" type="button" class="btn btn-abz btn-abz-no-bg" title="Bold">
-                                    <div class="btn-icon">
-                                        <i class="uil uil-bold" style="color: var(--abz-menu-item-primary-colour)"></i>
-                                    </div>
-                                </button>
-                                <button id="italic-btn" type="button" class="btn btn-abz btn-abz-no-bg" title="Italic">
-                                    <div class="btn-icon">
-                                        <i class="uil uil-italic" style="color: var(--abz-menu-item-primary-colour)"></i>
-                                    </div>
-                                </button>
-                                <button id="underline-btn" type="button" class="btn btn-abz btn-abz-no-bg" title="Underline">
-                                    <div class="btn-icon">
-                                        <i class="uil uil-underline" style="color: var(--abz-menu-item-primary-colour)"></i>
-                                    </div>
-                                </button>
-                            </div>
-
-                            <!-- Group 2: Link & Font Size Tools -->
-                            <div class="dropdown d-flex align-items-center gap-1">
+                            <span>Send Test To: </span>
+                            <input class="form-control" id="email-address" type="text" placeholder="michael.butters@abzorb.co.uk" style="width: 220px;" />
+                            <button id="send-btn" class="btn-abz btn-primary">
+                                Send
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex align-items-center gap-2">
+                            <!-- Left group: text formatting -->
+                            <button id="bold-btn" type="button" class="btn btn-abz btn-abz-no-bg" title="Bold">
+                                <div class="btn-icon">
+                                    <i class="uil uil-bold" style="color: var(--abz-menu-item-primary-colour)"></i>
+                                </div>
+                            </button>
+                            <button id="italic-btn" type="button" class="btn btn-abz btn-abz-no-bg" title="Italic">
+                                <div class="btn-icon">
+                                    <i class="uil uil-italic" style="color: var(--abz-menu-item-primary-colour)"></i>
+                                </div>
+                            </button>
+                            <button id="underline-btn" type="button" class="btn btn-abz btn-abz-no-bg" title="Underline">
+                                <div class="btn-icon">
+                                    <i class="uil uil-underline" style="color: var(--abz-menu-item-primary-colour)"></i>
+                                </div>
+                            </button>
+                            <div class="vd"></div>
+                            <div class="dropdown">
                                 <button id="link-btn" type="button" class="btn btn-abz btn-abz-no-bg"
                                         data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Insert Link">
                                     <div class="btn-icon">
                                         <i class="uil uil-link" style="color: var(--abz-menu-item-primary-colour)"></i>
                                     </div>
                                 </button>
-
-                                <input type="number" inputmode="numeric" id="font-size" class="form-control form-control-sm" data-mask="0" value="16" style="width: 60px;">
 
                                 <div class="dropdown-menu p-3" id="link-dropdown" style="min-width: 280px;">
                                     <label for="link-url-input" class="form-label mb-1 fw-semibold" style="font-size: 0.85rem;">Link to</label>
@@ -598,36 +671,43 @@
                                     <button type="button" class="btn btn-sm btn-abz btn-abz-primary w-100" id="apply-link-btn">Apply</button>
                                 </div>
                             </div>
+                            <input type="number" inputmode="numeric" id="font-size" class="form-control form-control-sm" data-mask="0" value="16" style="width: 60px;">
 
-                            <!-- Group 3: Device View Toggles -->
-                            <div class="btn-group" id="device-toggle" role="group" aria-label="Device view">
-                                <button type="button" class="btn btn-abz btn-abz-no-bg active" data-device="desktop">
-                                    <div class="btn-icon"><span>Desktop</span></div>
-                                </button>
-                                <button type="button" class="btn btn-abz btn-abz-no-bg" data-device="mobile">
-                                    <div class="btn-icon"><span>Mobile</span></div>
-                                </button>
+                            <!-- Right group: device view + zoom, pushed right -->
+                            <div class="d-flex align-items-center gap-2 ms-auto">
+                                <div id="device-toggle" class="d-flex align-items-center" role="group" aria-label="Device view">
+                                    <button id="desktop-view-btn" type="button" class="btn-abz btn-abz-no-bg" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="Desktop View" data-device="desktop">
+                                        <div class="btn-icon">
+                                            <i class="uil uil-desktop"></i>
+                                        </div>
+                                    </button>
+                                    <div class="vd"></div>
+                                    <button id="mobile-view-btn" type="button" class="btn-abz btn-abz-no-bg" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="Mobile View" data-device="mobile">
+                                        <div class="btn-icon">
+                                            <i class="uil uil-mobile-android-alt"></i>
+                                        </div>
+                                    </button>
+                                </div>
+
+                                <!-- Mobile width picker — only visible in mobile view -->
+                                <select id="mobile-width-select" class="form-select form-select-sm w-auto d-none" title="Mobile device width">
+                                    <option value="320">320px</option>
+                                    <option value="360">360px</option>
+                                    <option value="375" selected>375px</option>
+                                    <option value="390">390px</option>
+                                    <option value="414">414px</option>
+                                    <option value="430">430px</option>
+                                </select>
+
+                                <!-- Zoom -->
+                                <select id="zoom-select" class="form-select form-select-sm w-auto">
+                                    <option value="75">75%</option>
+                                    <option value="90">90%</option>
+                                    <option value="125">125%</option>
+                                    <option value="100" selected>100%</option>
+                                    <option value="110">110%</option>
+                                </select>
                             </div>
-
-                            <!-- Mobile width picker — only visible in mobile view -->
-                            <select id="mobile-width-select" class="form-select form-select-sm w-auto d-none" title="Mobile device width">
-                                <option value="320">320px</option>
-                                <option value="360">360px</option>
-                                <option value="375" selected>375px</option>
-                                <option value="390">390px</option>
-                                <option value="414">414px</option>
-                                <option value="430">430px</option>
-                            </select>
-
-                            <!-- Group 4: Zoom -->
-                            <select id="zoom-select" class="form-select form-select-sm w-auto">
-                                <option value="75">75%</option>
-                                <option value="90">90%</option>
-                                <option value="100" selected>100%</option>
-                                <option value="110">110%</option>
-                                <option value="125">125%</option>
-                            </select>
-
                         </div>
                     </div>
                 </div>
