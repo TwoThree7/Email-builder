@@ -68,6 +68,7 @@ $(document).ready(function () {
 
     // Bindings on the iframe's document — also re-run on every preview render
     bindPreviewDocumentEvents();
+    $('#template-generic > div.template-info > div.template-actions > button').click();
 });
 
 // Everything that binds to the iframe's *document* is grouped here.
@@ -956,4 +957,180 @@ $(document).on('click', '#abz-colour-table > tbody > tr', function () {
         .then(() => {
             toastr.success(`Copied ${hexCode} to clipboard`);
         })
+});
+$('#el-table-row').on('click', function () {
+    let html = `<tr>
+                        <td style="padding:20px 30px 30px;">
+
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0"
+                                   style="border-collapse:collapse; font-size:16px; color:#333333;">
+
+                                <tr>
+                                    <td colspan="2" style="border-bottom:1px solid #cccccc;"></td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:15px 0; font-weight:bold;">Customer</td>
+                                    <td align="right" style="padding:15px 0;">{CustomerName}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="border-bottom:1px solid #cccccc;"></td>
+                                </tr>
+
+                                <tr>
+                                    <td style="padding:15px 0; font-weight:bold;">Proposal ID</td>
+                                    <td align="right" style="padding:15px 0;">{ProposalId}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="border-bottom:1px solid #cccccc;"></td>
+                                </tr>
+
+                                <tr>
+                                    <td style="padding:15px 0; font-weight:bold;">Send Contract to</td>
+                                    <td align="right" style="padding:15px 0;">
+                                        <a href="mailto:{EmailAddress}" style="color:#009cc7; text-decoration:none;">{EmailAddress}</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="border-bottom:1px solid #cccccc;"></td>
+                                </tr>
+
+                                <tr>
+                                    <td style="padding:15px 0; font-weight:bold;">Sort Code</td>
+                                    <td align="right" style="padding:15px 0;">{SortCode}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="border-bottom:1px solid #cccccc;"></td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:15px 0; font-weight:bold;">Account No.</td>
+                                    <td align="right" style="padding:15px 0;">{AccountNo}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="border-bottom:1px solid #cccccc;"></td>
+                                </tr>
+
+                            </table>
+
+                        </td>
+                    </tr>`;
+    navigator.clipboard.writeText(html)
+        .then(() => {
+            toastr.success(`Copied table HTML to clipboard`);
+        });
+});
+$('#el-button-row').on('click', function () {
+    let html = ` <!-- BUTTON -->
+                    <tr>
+                        <td align="center" style="padding:30px 0;">
+
+                            <!--[if mso]>
+            <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml"
+                href="https://abzorbportal.click2sign.co.uk:9000/Home/ManagePACRequests"
+                style="height:50px;v-text-anchor:middle;width:420px;"
+                arcsize="8%" stroke="f" fillcolor="#009cc7">
+                <w:anchorlock/>
+                <center style="color:#ffffff;font-family:Arial;font-size:16px;font-weight:bold;">
+                    Go To PAC
+                </center>
+            </v:roundrect>
+            <![endif]-->
+                            <!--[if !mso]><!-- -->
+                            <a href="https://abzorbportal.click2sign.co.uk:9000/Home/ManagePACRequests"
+                               target="_blank"
+                               style="display:inline-block; width:420px; height:50px;
+                      line-height:50px; background-color:#009cc7;
+                      color:#ffffff; font-size:16px; font-weight:bold;
+                      text-align:center; text-decoration:none; border-radius:5px;">
+                                Go To PAC
+                            </a>
+                            <!--<![endif]-->
+
+                        </td>
+                    </tr>`;
+    navigator.clipboard.writeText(html)
+        .then(() => {
+            toastr.success(`Copied table HTML to clipboard`);
+        });
+});
+$('#el-header-row').on('click', function () {
+    let html = `<tr>
+    <td>
+        <img src="{abzorbGradient}" width="600" height="10" style="display:block;" alt="">
+    </td>
+</tr>
+
+<!-- TITLE -->
+<tr>
+    <td align="center" style="padding:30px 30px 20px;">
+        <table width="540" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+                <td style="font-size:30px; line-height:40px; font-weight:bold; color:#bc1970; margin-left: 10px">
+                    {title}
+                </td>
+            </tr>
+        </table>
+    </td>
+</tr>
+
+<tr>
+    {introWrapper}
+</tr>
+
+`;
+    navigator.clipboard.writeText(html)
+        .then(() => {
+            toastr.success(`Copied table HTML to clipboard`);
+        });
+});
+$('#el-footer-row').on('click', function () {
+    let html = `<!-- SIGNATURE -->
+<tr>
+    <td style="padding:10px 30px 40px; font-size:20px; line-height:30px;">
+        Kind Regards,<br />
+        <strong style="color:#BC1970; padding-top:10px">{sender}</strong>
+    </td>
+</tr>
+
+<!-- LOGO -->
+<tr>
+    <td style="padding:0 30px 30px;">
+        <img src="{abzorbLogo}" width="250" height="71" style="display:block;" alt="">
+    </td>
+</tr>
+
+<!-- FOOTER -->
+<tr>
+    <td style="padding:0 30px 60px; font-size:18px; line-height:27px; color:#0b0a1a;">
+        <p style="margin:0;">
+            Armytage Road  <span style="color:#BC1970;font-weight:bold;">|</span>
+            Brighouse  <span style="color:#BC1970;font-weight:bold;">|</span>
+            HD6 1QF
+        </p>
+        <p style="margin:0; font-weight:bold; color:#009cc7;">01484 405 300</p>
+        <p style="margin:0;">
+            <a href="https://www.abzorb.co.uk/" style="color: #BC1970; ">
+                www.abzorb.co.uk
+            </a>
+        </p>
+        <p style="margin-top:10px;">
+            Connect with Abzorb on
+            <a href="https://twitter.com/bzorb" style="color:#009cc7;">X</a>
+            and
+            <a href="https://www.linkedin.com/company/abzorb/mycompany/" style="color:#009cc7;">LinkedIn</a>
+
+        </p>
+        <p style="font-weight:bold; font-size:22px; margin-top:10px;">
+            Simplifying Business Communications
+        </p>
+        <p style="font-size:14px; line-height:21px; margin-top:20px; color:#373745;">
+            <strong>Please note calls may be recorded for training and quality purposes.</strong><br />
+            ​This email and any file transmitted with it is confidential and may also be legally privileged. It is intended solely for the use of the entity or the individual to whom it is addressed. If you are not the intended recipient, please advise the sender immediately and delete the message without copying, distributing or disclosing its contents to any other person. Whilst this message has been checked for all known viruses by Abzorb Systems Ltd, we cannot accept liability for any damage sustained as a result of software viruses. We advise that you carry out your own virus checks before opening any attachment.
+        </p>
+    </td>
+</tr>
+`;
+    navigator.clipboard.writeText(html)
+        .then(() => {
+            toastr.success(`Copied table HTML to clipboard`);
+        });
 });
